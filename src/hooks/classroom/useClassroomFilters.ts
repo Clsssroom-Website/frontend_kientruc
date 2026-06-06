@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import type { Classroom } from "../types/classroom";
+import type { Classroom } from "../../types/classroom";
 
 export function useClassroomFilters(classes: Classroom[]) {
   const [searchQuery, setSearchQuery] = useState("");

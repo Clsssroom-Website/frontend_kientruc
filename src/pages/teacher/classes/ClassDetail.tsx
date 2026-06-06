@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { classroomService } from "../../../services/classroomService";
 import { Menu, Users, FileText, Edit3, TrendingUp } from "lucide-react";
+import { useClassDetailFacade } from "../../../hooks/classroom/useClassDetailFacade";
 
 import ClassDetailLayout from "../../../components/classes/ClassDetailLayout";
 import StreamTab from "../../../components/classes/StreamTab";
@@ -9,8 +7,6 @@ import TeacherPeopleTab from "./tabs/PeopleTab";
 import TeacherAssignmentsTab from "./tabs/AssignmentsTab";
 import TeacherDocumentsTab from "./tabs/DocumentsTab";
 import TeacherGradesTab from "./tabs/GradesTab";
-
-import type { Classroom } from "../../../types/classroom";
 
 const TEACHER_TABS = [
   { id: "stream", label: "Bảng tin", icon: <Menu size={18} /> },
@@ -21,26 +17,17 @@ const TEACHER_TABS = [
 ];
 
 export default function TeacherClassDetail() {
-  const { classId } = useParams<{ classId: string }>();
-  const [classroom, setClassroom] = useState<Classroom | null>(null);
-  const [activeTab, setActiveTab] = useState("stream");
+  const {
+    classId,
+    classroom,
+    isLoading,
+    isEnded,
+    activeTab,
+    setActiveTab,
+    fetchClassroom
+  } = useClassDetailFacade("stream");
 
-  const fetchClassroom = async () => {
-    try {
-      const data: any = await classroomService.getClassDetail(classId!);
-      if (data.success) setClassroom(data.data);
-    } catch (error) {
-      console.error("Failed to fetch classroom:", error);
-    }
-  };
-
-  useEffect(() => {
-    if (classId) fetchClassroom();
-  }, [classId]);
-
-  if (!classroom) return <div className="p-8 text-center text-gray-500">Đang tải lớp học...</div>;
-
-  const isEnded = classroom.status === "ENDED";
+  if (isLoading || !classroom) return <div className="p-8 text-center text-gray-500">Đang tải lớp học...</div>;
 
   const renderTabContent = () => {
     switch (activeTab) {

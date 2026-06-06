@@ -1,15 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { authService } from "../../services/auth.service";
-import useAuthStore from "../../store/useAuthStore";
-import { validateLogin } from "../../utils/validation";
+import { Link } from "react-router-dom";
+import { useAuthFacade } from "../../hooks/auth/useAuthFacade";
 
 export default function LoginPage() {
-  const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { loading, error, success, performLogin } = useAuthFacade();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -17,41 +12,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setSuccess(null);
-
-    const validationError = validateLogin(form);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const response: any = await authService.login(form.email.trim(), form.password);
-
-      const token = response?.data?.accessToken;
-      const user = response?.data?.user;
-
-      if (!token || !user) {
-        setError("Không nhận được dữ liệu hợp lệ. Vui lòng thử lại.");
-        setLoading(false);
-        return;
-      }
-
-      useAuthStore.getState().setAuth(user, token);
-      setSuccess("Đăng nhập thành công! Đang chuyển hướng...");
-      
-      setTimeout(() => {
-        const redirectTo = user.role === "teacher" ? "/teacher/dashboard" : "/student/dashboard";
-        navigate(redirectTo, { replace: true });
-      }, 1200);
-    } catch (err: any) {
-      setError(err.message ?? "Lỗi lạ xảy ra!");
-    } finally {
-      setLoading(false);
-    }
+    await performLogin(form);
   };
 
   return (

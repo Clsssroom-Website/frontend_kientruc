@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
-import { assignmentService } from "../../../../services/assignmentService";
 import { Plus, FileText, AlertCircle } from "lucide-react";
-import type { Assignment } from "../../../../types/assignment";
 import AssignmentCard from "../../../../components/classes/assignments/AssignmentCard";
 import AssignmentForm from "../../../../components/classes/assignments/AssignmentForm";
+import { useAssignmentsFacade } from "../../../../hooks/assignment/useAssignmentsFacade";
 
 interface AssignmentsTabProps {
   classId: string;
@@ -11,42 +9,15 @@ interface AssignmentsTabProps {
 }
 
 export default function TeacherAssignmentsTab({ classId, isEnded = false }: AssignmentsTabProps) {
-  const [assignments, setAssignments] = useState<Assignment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  // null = hidden, undefined = create mode, Assignment = edit mode
-  const [formTarget, setFormTarget] = useState<Assignment | null | undefined>(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const data: any = await assignmentService.getAssignments(classId, "teacher");
-        if (data?.success) setAssignments(data.data);
-        else setError(data?.message || "Không thể tải danh sách bài tập.");
-      } catch (err: any) {
-        setError(err.message || "Lỗi kết nối.");
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [classId]);
-
-  const handleSaved = (saved: Assignment) => {
-    setAssignments((prev) => {
-      const exists = prev.find((a) => a.assignmentId === saved.assignmentId);
-      if (exists) {
-        return prev.map((a) =>
-          a.assignmentId === saved.assignmentId
-            ? { ...saved, totalSubmissions: saved.totalSubmissions ?? a.totalSubmissions }
-            : a
-        );
-      }
-      return [saved, ...prev];
-    });
-    setFormTarget(null);
-  };
-
-  const handleDeleted = (id: string) => setAssignments((prev) => prev.filter((a) => a.assignmentId !== id));
+  const {
+    assignments,
+    loading,
+    error,
+    formTarget,
+    setFormTarget,
+    handleTeacherSaved,
+    handleTeacherDeleted
+  } = useAssignmentsFacade(classId, 'teacher');
 
   if (loading) {
     return (
@@ -85,7 +56,7 @@ export default function TeacherAssignmentsTab({ classId, isEnded = false }: Assi
         <AssignmentForm
           classId={classId}
           editTarget={formTarget ?? undefined}
-          onSaved={handleSaved}
+          onSaved={handleTeacherSaved}
           onCancel={() => setFormTarget(null)}
         />
       )}
@@ -124,7 +95,7 @@ export default function TeacherAssignmentsTab({ classId, isEnded = false }: Assi
               key={a.assignmentId}
               assignment={a}
               onEdit={(asgn) => setFormTarget(asgn)}
-              onDelete={handleDeleted}
+              onDelete={handleTeacherDeleted}
               isEnded={isEnded}
             />
           ))}

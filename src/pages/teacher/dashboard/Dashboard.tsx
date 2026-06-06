@@ -1,41 +1,13 @@
-import { useState, useEffect } from 'react';
 import { DashboardStatsCards } from './components/DashboardStatsCards';
 import { MyClassesTable } from './components/MyClassesTable';
 import { SubmissionsToGrade } from './components/SubmissionsToGrade';
 import { UpcomingAssignments } from './components/UpcomingAssignments';
 import { RecentActivities } from './components/RecentActivities';
-import { dashboardService } from '../../../services/dashboard.service';
-import type { TeacherDashboardData } from './components/types';
+import { useDashboardFacade } from '../../../hooks/dashboard/useDashboardFacade';
 import { Loader2 } from 'lucide-react';
-import toast from 'react-hot-toast';
 
 export default function TeacherDashboard() {
-  const [data, setData] = useState<TeacherDashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        const response = await dashboardService.getDashboard(5);
-        if (response.success) {
-          setData(response.data);
-        } else {
-          const errMsg = response.message || 'Lỗi tải dữ liệu';
-          setError(errMsg);
-          toast.error(errMsg);
-        }
-      } catch (err: any) {
-        const errMsg = err.message || 'Lỗi kết nối tới máy chủ';
-        setError(errMsg);
-        toast.error(errMsg);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDashboard();
-  }, []);
+  const { data, loading, error } = useDashboardFacade('teacher');
 
   if (loading) {
     return (

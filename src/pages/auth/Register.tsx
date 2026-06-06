@@ -1,16 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { authService } from "../../services/auth.service";
+import { Link } from "react-router-dom";
 import type { Role } from "../../types/auth.types";
-import { validateRegister } from "../../utils/validation";
+import { useAuthFacade } from "../../hooks/auth/useAuthFacade";
 
 export default function RegisterPage() {
-  const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const [role, setRole] = useState<Role>("student");
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { loading, error, success, performRegister } = useAuthFacade();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -18,31 +14,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setSuccess(null);
-
-    const validationError = validateRegister({ ...form, role });
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await authService.register({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        password: form.password,
-        role: role,
-      });
-
-      setSuccess("Đăng ký thành công! Đang chuyển hướng đến đăng nhập...");
-      setTimeout(() => navigate("/login"), 2000);
-    } catch (err: any) {
-      setError(err.message ?? "Lỗi lạ xảy ra!");
-    } finally {
-      setLoading(false);
-    }
+    await performRegister(form, role);
   };
 
   return (

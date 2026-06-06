@@ -1,8 +1,6 @@
-import { useEffect, useState, useRef } from "react";
-import { assignmentService } from "../../../../services/assignmentService";
-import type { Assignment } from "../../../../types/assignment";
-import { FileText, Clock, AlertCircle } from "lucide-react";
+import { FileText, AlertCircle } from "lucide-react";
 import AssignmentDetailView from "./AssignmentDetailView";
+import { useAssignmentsFacade } from "../../../../hooks/assignment/useAssignmentsFacade";
 
 interface AssignmentsTabProps {
   classId: string;
@@ -11,34 +9,13 @@ interface AssignmentsTabProps {
 }
 
 export default function StudentAssignmentsTab({ classId, initialAssignmentId, isEnded = false }: AssignmentsTabProps) {
-  const [assignments, setAssignments] = useState<Assignment[]>([]);
-  const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const initialId = useRef(initialAssignmentId);
-
-  useEffect(() => {
-    const fetchAssignments = async () => {
-      try {
-        const data = await assignmentService.getAssignments(classId, "student");
-        if (data && data.success) {
-          setAssignments(data.data);
-          if (initialId.current) {
-            const found = data.data.find((a: Assignment) => a.assignmentId === initialId.current);
-            if (found) setSelectedAssignment(found);
-          }
-        } else {
-          setError(data?.message || "Không thể tải danh sách bài tập.");
-        }
-      } catch (err: unknown) {
-        setError((err as { message?: string }).message || "Lỗi kết nối. Vui lòng thử lại.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAssignments();
-  }, [classId]);
+  const {
+    assignments,
+    loading,
+    error,
+    selectedAssignment,
+    setSelectedAssignment
+  } = useAssignmentsFacade(classId, 'student', initialAssignmentId);
 
   if (loading)
     return <div className="text-center py-12 text-gray-400 text-sm">Đang tải bài tập...</div>;

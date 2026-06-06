@@ -1,82 +1,24 @@
-import { useEffect, useState } from "react";
-import { classroomService } from "../../../../services/classroomService";
 import { Users, Mail, Calendar, AlertCircle, Trash2 } from "lucide-react";
-import toast from "react-hot-toast";
 import ConfirmModal from "../../../../components/common/ConfirmModal";
-
-interface Student {
-  enrollmentId: string;
-  joinTime: string;
-  status: string;
-  student: {
-    userId: string;
-    name: string;
-    email: string;
-    role: string;
-  };
-}
+import { useTeacherPeopleFacade } from "../../../../hooks/classroom/useTeacherPeopleFacade";
 
 interface PeopleTabProps {
   classId: string;
   isEnded?: boolean;
 }
 
-
 export default function TeacherPeopleTab({ classId, isEnded = false }: PeopleTabProps) {
-  const [students, setStudents] = useState<Student[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // States for ConfirmModal
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState<{ id: string; name: string } | null>(null);
-
-  useEffect(() => {
-    const fetchStudents = async () => {
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const data: any = await classroomService.getStudents(classId);
-        if (data && data.success) {
-          setStudents(data.data);
-        } else {
-          setError(data?.message || "Không thể tải danh sách học sinh.");
-        }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (err: any) {
-        setError(err.message || "Lỗi kết nối. Vui lòng thử lại.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStudents();
-  }, [classId]);
-
-  const triggerRemoveStudent = (studentId: string, studentName: string) => {
-    setSelectedStudent({ id: studentId, name: studentName });
-    setConfirmOpen(true);
-  };
-
-  const executeRemoveStudent = async () => {
-    if (!selectedStudent) return;
-    setConfirmOpen(false);
-    
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const data: any = await classroomService.removeStudent(classId, selectedStudent.id);
-      if (data && data.success) {
-        setStudents(prev => prev.filter(s => s.student.userId !== selectedStudent.id));
-        toast.success("Đã xóa học sinh khỏi lớp thành công.");
-      } else {
-        toast.error(data?.message || "Không thể xóa học sinh này.");
-      }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err?.response?.data?.message || err.message || "Lỗi kết nối. Vui lòng thử lại.");
-    } finally {
-      setSelectedStudent(null);
-    }
-  };
+  const {
+    students,
+    loading,
+    error,
+    confirmOpen,
+    setConfirmOpen,
+    selectedStudent,
+    setSelectedStudent,
+    triggerRemoveStudent,
+    executeRemoveStudent,
+  } = useTeacherPeopleFacade(classId);
 
   if (loading) return <div className="text-center py-12 text-gray-400">Đang tải danh sách...</div>;
   if (error) return (

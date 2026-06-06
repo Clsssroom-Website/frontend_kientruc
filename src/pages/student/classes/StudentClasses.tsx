@@ -1,23 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ClassesLayout } from "../../../layout/ClassesLayout";
 import { ClassroomCard } from "../../../components/classes/ClassroomCard";
 import { ClassroomActionButton } from "../../../components/classes/ClassroomActionButton";
 import { JoinClassModal } from "../../../components/classes/JoinClassModal";
-import { useClassroomsData } from "../../../hooks/useClassroomsData";
-import { useClassroomFilters } from "../../../hooks/useClassroomFilters";
+import { useClassroomFacade } from "../../../hooks/classroom/useClassroomFacade";
 
 export default function StudentClasses() {
-  const { classes, loading, fetchClasses } = useClassroomsData();
-  const { searchQuery, setSearchQuery, statusFilter, setStatusFilter, filteredClasses } = useClassroomFilters(classes);
+  const { 
+    classes, 
+    loading, 
+    searchQuery, 
+    setSearchQuery, 
+    statusFilter, 
+    setStatusFilter,
+    fetchClasses
+  } = useClassroomFacade();
+  
   const [isJoinModalOpen, setJoinModalOpen] = useState(false);
-
-  // Gọi API mỗi khi searchQuery thay đổi (Sử dụng debounce đơn giản)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchClasses(searchQuery);
-    }, 500); // 500ms debounce
-    return () => clearTimeout(timer);
-  }, [searchQuery, fetchClasses]);
 
   return (
     <ClassesLayout
@@ -31,7 +30,7 @@ export default function StudentClasses() {
       statusFilter={statusFilter}
       onFilterChange={setStatusFilter}
       loading={loading}
-      isEmpty={filteredClasses.length === 0}
+      isEmpty={classes.length === 0}
       modals={
         <JoinClassModal
           isOpen={isJoinModalOpen}
@@ -43,7 +42,7 @@ export default function StudentClasses() {
         />
       }
     >
-      {filteredClasses.map((cls) => (
+      {classes.map((cls) => (
         <ClassroomCard
           key={cls.classId}
           cls={cls}

@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
-import { classroomService } from "../services/classroomService";
-import type { Classroom } from "../types/classroom";
+import { classroomService } from "../../services/classroomService";
+import type { Classroom } from "../../types/classroom";
 
 export function useClassroomsData() {
   const [classes, setClasses] = useState<Classroom[]>([]);
@@ -13,7 +13,9 @@ export function useClassroomsData() {
       // Ensure data is array before setting
       if (Array.isArray(data)) {
         setClasses(data);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } else if (data && Array.isArray((data as any).data)) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         setClasses((data as any).data);
       } else {
         setClasses([]);
@@ -26,10 +28,6 @@ export function useClassroomsData() {
     }
   }, []);
 
-  // Remove auto fetch here, let the component handle fetching with debounce
-  // useEffect(() => {
-  //   fetchClasses();
-  // }, [fetchClasses]);
 
   const deleteClass = useCallback(async (classId: string) => {
     try {

@@ -1,18 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link as LinkIcon, FolderMinus, FolderPlus } from "lucide-react";
 import { ClassesLayout } from "../../../layout/ClassesLayout";
 import { ClassroomCard } from "../../../components/classes/ClassroomCard";
 import { ClassroomActionButton } from "../../../components/classes/ClassroomActionButton";
 import { CreateClassModal } from "../../../components/classes/CreateClassModal";
-import { useClassroomsData } from "../../../hooks/useClassroomsData";
-import { useClassroomFilters } from "../../../hooks/useClassroomFilters";
-import toast from "react-hot-toast";
+import { useClassroomFacade } from "../../../hooks/classroom/useClassroomFacade";
 import ConfirmModal from "../../../components/common/ConfirmModal";
-import { classroomService } from "../../../services/classroomService";
+import toast from "react-hot-toast";
 
 export default function TeacherClasses() {
-  const { classes, loading, fetchClasses } = useClassroomsData();
-  const { searchQuery, setSearchQuery, statusFilter, setStatusFilter, filteredClasses } = useClassroomFilters(classes);
+  const { 
+    classes, 
+    loading, 
+    searchQuery, 
+    setSearchQuery, 
+    statusFilter, 
+    setStatusFilter,
+    toggleClassStatus,
+    fetchClasses
+  } = useClassroomFacade();
+  
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
 
   // States for toggle status confirmation
@@ -23,31 +30,9 @@ export default function TeacherClasses() {
     if (!classToToggle) return;
     setConfirmOpen(false);
     
-    const isCurrentlyActive = classToToggle.currentStatus === "ACTIVE";
-    const nextStatus = isCurrentlyActive ? "ENDED" : "ACTIVE";
-
-    try {
-      const res = await classroomService.updateClass(classToToggle.id, { status: nextStatus });
-      if (res && res.success) {
-        toast.success(isCurrentlyActive ? "Đóng lớp học thành công!" : "Mở lại lớp học thành công!");
-        fetchClasses();
-      } else {
-        toast.error(res?.message || "Không thể thay đổi trạng thái lớp học.");
-      }
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err.message || "Lỗi kết nối.");
-    } finally {
-      setClassToToggle(null);
-    }
+    await toggleClassStatus(classToToggle.id, classToToggle.currentStatus);
+    setClassToToggle(null);
   };
-
-  // Gọi API mỗi khi searchQuery thay đổi (Sử dụng debounce đơn giản)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchClasses(searchQuery);
-    }, 500); // 500ms debounce
-    return () => clearTimeout(timer);
-  }, [searchQuery, fetchClasses]);
 
   return (
     <ClassesLayout
@@ -61,7 +46,7 @@ export default function TeacherClasses() {
       statusFilter={statusFilter}
       onFilterChange={setStatusFilter}
       loading={loading}
-      isEmpty={filteredClasses.length === 0}
+      isEmpty={classes.length === 0}
       modals={
         <>
           <CreateClassModal
@@ -91,9 +76,9 @@ export default function TeacherClasses() {
         </>
       }
     >
-      {filteredClasses.map((cls) => (
+      {classes.map((cls) => (
         <ClassroomCard
-          key={cls.classId}
+          key={cls.classId}  
           cls={cls}
           linkTo={`/teacher/classes/${cls.classId}`}
           actions={

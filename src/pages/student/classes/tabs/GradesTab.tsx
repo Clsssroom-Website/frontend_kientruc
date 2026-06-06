@@ -1,19 +1,7 @@
 import { useEffect, useState } from "react";
-
 import { Award, AlertCircle } from "lucide-react";
 import { classroomService } from "../../../../services/classroomService";
-
-interface Grade {
-  gradeId: string;
-  assignmentId: string;
-  score: number | null;
-  comment: string | null;
-  gradedAt: string;
-  Assignments: {
-    title: string;
-    deadline: string;
-  };
-}
+import type { Grade } from "../../../../types/grade";
 
 interface GradesTabProps {
   classId: string;

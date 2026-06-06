@@ -1,32 +1,8 @@
 import { useEffect, useState } from "react";
 import { classroomService } from "../../../../services/classroomService";
 import { Search, AlertCircle, TrendingUp, Download, FileText, Info } from "lucide-react";
-
-interface Assignment {
-  assignmentId: string;
-  title: string;
-  deadline: string;
-  typeAssignment: string;
-}
-
-type GradeStatus = "graded" | "absent" | "pending" | "not_started";
-
-interface StudentGrade {
-  assignmentId: string;
-  title: string;
-  score: number | null;
-  comment: string | null;
-  gradedAt: string | null;
-  status: GradeStatus;
-}
-
-interface StudentGradeSummary {
-  studentId: string;
-  name: string;
-  email: string;
-  grades: StudentGrade[];
-  averageScore: number | null;
-}
+import type { Assignment } from "../../../../types/assignment";
+import type { StudentGradeSummary, StudentGradeDetail, GradeStatus } from "../../../../types/grade";
 
 interface GradesTabProps {
   classId: string;

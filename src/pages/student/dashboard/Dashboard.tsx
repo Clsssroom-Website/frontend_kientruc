@@ -1,36 +1,13 @@
-import { useState, useEffect } from 'react';
 import { DashboardStatsCards } from './components/DashboardStatsCards';
 import { MyClassesTable } from './components/MyClassesTable';
 import { RecentGrades } from './components/RecentGrades';
 import { UpcomingAssignments } from './components/UpcomingAssignments';
 import { RecentActivities } from './components/RecentActivities';
-import { dashboardService } from '../../../services/dashboard.service';
-import type { StudentDashboardData } from './components/types';
+import { useDashboardFacade } from '../../../hooks/dashboard/useDashboardFacade';
 import { Loader2 } from 'lucide-react';
 
 export default function StudentDashboard() {
-  const [data, setData] = useState<StudentDashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        const response = await dashboardService.getStudentDashboard();
-        if (response.success) {
-          setData(response.data);
-        } else {
-          setError(response.message || 'Lỗi tải dữ liệu');
-        }
-      } catch (err: any) {
-        setError(err.message || 'Lỗi kết nối tới máy chủ');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDashboard();
-  }, []);
+  const { data, loading, error } = useDashboardFacade('student');
 
   if (loading) {
     return (
